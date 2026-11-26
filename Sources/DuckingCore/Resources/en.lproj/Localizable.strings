@@ -7,6 +7,11 @@
 "device.limited" = "limited";
 "menu.enabled" = "Compensation enabled";
 "menu.quit" = "Quit unduck";
+"menu.launchAtLogin" = "Launch at login";
+"menu.loginSettings" = "Open Login Items …";
+"login.needsApproval" = "Still needs approval in System Settings";
+"login.unavailable" = "Only available when unduck runs as an app";
+"login.failed" = "Could not change launch at login: %@";
 "error.tap" = "System audio capture not possible (check the permission in System Settings)";
 "error.aggregate" = "Could not create the aggregate device";
 "error.io" = "Could not start playback";

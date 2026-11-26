@@ -2,11 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleIdentifier</key>
-    <string>local.mac-setup.unduck</string>
-    <key>CFBundleName</key>
-    <string>unduck</string>
-    <key>NSAudioCaptureUsageDescription</key>
-    <string>unduck gleicht die Absenkung anderer Töne während FaceTime-Anrufen aus.</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.mac-setup.unduck</string>
+	<key>CFBundleName</key>
+	<string>unduck</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>unduck gleicht die Absenkung anderer Töne während FaceTime-Anrufen aus.</string>
 </dict>
 </plist>

@@ -7,6 +7,11 @@
 "device.limited" = "begrenzt";
 "menu.enabled" = "Ausgleich aktiv";
 "menu.quit" = "unduck beenden";
+"menu.launchAtLogin" = "Bei Anmeldung starten";
+"menu.loginSettings" = "Anmeldeobjekte öffnen …";
+"login.needsApproval" = "Noch in den Systemeinstellungen erlauben";
+"login.unavailable" = "Nur verfügbar, wenn unduck als App läuft";
+"login.failed" = "Start bei Anmeldung nicht änderbar: %@";
 "error.tap" = "Systemaudio-Aufnahme nicht möglich (Berechtigung in den Systemeinstellungen prüfen)";
 "error.aggregate" = "Aggregate-Gerät nicht anlegbar";
 "error.io" = "Wiedergabe nicht startbar";

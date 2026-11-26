@@ -9,12 +9,14 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 ## Stand (2026-11-26)
 - Machbarkeit zuerst mit Prototypen belegt (`proto/`, seit 2026-11-26 aufgelöst; Quellen im ersten Commit).
 - Gerüst steht: `node .claude/verify.js` (swift build + test, ≤ 80 % der Kerne), `docs/project.yml`,
-  `docs/ROADMAP.md`. DuckingCore gebaut und getestet (Swift Testing, 54 Tests).
+  `docs/ROADMAP.md`. DuckingCore gebaut und getestet (Swift Testing, 60 Tests). Im vollen Lauf baut
+  verify auch das App-Bundle (`VERIFY_LEVEL=quick` lässt es aus).
 - **Hörtest bestanden (2026-11-26)**, `unduck run` und Menüleisten-App im echten FaceTime-Anruf: −17 dB
   Ducking mit +17 dB ausgeglichen, Wechsel 17 → 8 → 17 dB mitgeführt, nie begrenzt; beim Auflegen
   Verstärkung sofort 0 dB, Taps nach ~2 s abgebaut; Ein/Aus im Menü wirkt. `unduck measure` liest
   dieselben Pegel wie der frühere Prototyp.
-- Fehlt: Start bei Anmeldung, App-Bundle + Signierung/Notarisierung, CI + Spiegel.
+- Start bei Anmeldung (Menüpunkt) und minimales App-Bundle gebaut (2026-11-26), nur ad-hoc signiert.
+- Fehlt: Signierung mit Developer ID + Notarisierung, CI + Spiegel.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
@@ -31,6 +33,13 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   Pilot-Tap, stummschaltender Musik-Tap und Wiedergabe je Gerät. `TapAggregate.swift`: Tap + privates
   Aggregate; bei falschem Pufferlayout Stille + `isLayoutBroken`, der Controller baut dann ab (statt `exit`).
 - Ein fehlgeschlagenes Gerät wird bis zum nächsten Anruf nicht erneut versucht (keine Tap-Schleife).
+- Start bei Anmeldung: `DuckingCore/LoginItem.swift` (LoginItemController: Menüzustand aus dem
+  Registrierungsstatus, Fehlertext; `LoginItemService` ist die Naht), `unduck/LoginItem.swift` (Adapter
+  auf `SMAppService.mainApp`). Status wird alle 2 s neu gelesen, weil die Freigabe in den Systemeinstellungen passiert.
+- App-Bundle: `tools/make-app.sh` → `dist/unduck.app` (git-ignoriert). Info.plist = `Support/Info.plist`
+  (einzige Quelle für Bundle-ID, Version, Audio-Begründung; auch in die Binärdatei eingebettet) plus
+  die nur fürs Bundle nötigen Schlüssel (`CFBundleExecutable`, `LSUIElement`, …). Das Ressourcen-Bundle
+  liegt in `Contents/Resources` (`Bundle.module` sucht dort zuerst).
 
 ## Messbefunde (Referenzumgebung: macOS 27.2, Ausgabe über ein Loopback-Gerät)
 Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
@@ -75,6 +84,9 @@ Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
   eingebettet) und die Berechtigung „Systemaudio-Aufnahme“; ad-hoc signierte Builds fragen nach
   jedem Neubau neu → mit Developer ID signieren.
 - In Mehrdatei-Builds darf Top-Level-Code nur in `main.swift` stehen.
+- `SMAppService.mainApp.register()` meldet auch aus einer nackten Binärdatei Erfolg; was macOS dann bei der
+  Anmeldung startet, ist unbestimmt. Darum ist der Menüpunkt außerhalb eines `.app` gesperrt
+  (`Bundle.main.bundleURL.pathExtension == "app"`).
 - `connect(_:to:format:)` von AVAudioEngine ist in macOS 27 deprecated (Warnung, funktioniert).
 - avconferenced meldet `IsRunningOutput` nur während eines Anrufs. Der Fund aus dem Rauchtest (2026-11-26)
   war ein echter, laufender Anruf; das Log von avconferenced zeigt dann eine aktive Konferenz. Kein

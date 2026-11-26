@@ -34,7 +34,7 @@ Projekt-Portal berechnet Fortschritt und Status daraus.
 - [x] Menüleisten-Symbol mit Zustand (bereit, Anruf ausgeglichen, Fehler)
 - [x] Ein/Aus, aktuelle Ducking-Tiefe und Verstärkung je Gerät
 - [x] Lokalisierung de + en mit Vollständigkeitstest
-- [ ] Start bei Anmeldung
+- [x] Start bei Anmeldung
 
 ## M4: Signieren, Notarisieren, Release
 

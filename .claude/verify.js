@@ -25,4 +25,6 @@ function step(cmd, args) {
 
 step("swift", ["build", "--build-tests", "-j", jobs]);
 step("swift", ["test", "--skip-build", "--parallel", "--num-workers", jobs]);
+// App-Bundle (Release-Build, Info.plist, ad-hoc-Signatur prüfen); in quick ausgelassen.
+if (process.env.VERIFY_LEVEL !== "quick") step("tools/make-app.sh", []);
 console.log("verify: grün");
