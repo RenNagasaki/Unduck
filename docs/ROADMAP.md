@@ -39,7 +39,7 @@ Projekt-Portal berechnet Fortschritt und Status daraus.
 ## M4: Signieren, Notarisieren, Release
 
 - [x] App-Bundle bauen, mit Developer ID signieren, notarisieren
-- [ ] CI auf GitLab + Spiegel auf GitHub
+- [x] CI auf GitLab + Spiegel auf GitHub
 - [ ] Erstes Release
 
 ## M5: Verallgemeinern

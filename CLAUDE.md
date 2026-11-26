@@ -18,8 +18,8 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 - Start bei Anmeldung (Menüpunkt) und minimales App-Bundle gebaut (2026-11-26).
 - Developer-ID-Signatur + Notarisierung laufen (2026-11-26): `spctl` nimmt die App an, Taps arbeiten unter
   Hardened Runtime ohne Entitlement, Freigabe übersteht Neubauten; Handtest (Anruf, Login-Start) bestanden.
-- CI + GitHub-Spiegel eingerichtet (2026-11-26), noch nicht gelaufen: `mirror:github` ist `when: manual`, bis der
-  erste Snapshot auf GitHub geprüft ist. Fehlt: erstes Release.
+- CI + GitHub-Spiegel laufen (2026-11-26): erster Snapshot auf GitHub geprüft, `mirror:github` läuft seitdem automatisch
+  auf main und Tags. Fehlt: erstes Release (vorher README, der Snapshot hat ohne CLAUDE.md keine).
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
