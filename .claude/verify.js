@@ -10,9 +10,9 @@ const path = require("path");
 const root = path.resolve(__dirname, "..");
 const jobs = String(Math.max(1, Math.floor(os.cpus().length * 0.8)));
 
-function step(cmd, args) {
+function step(cmd, args, env = {}) {
   console.log(`> ${cmd} ${args.join(" ")}`);
-  const r = spawnSync(cmd, args, { cwd: root, stdio: "inherit" });
+  const r = spawnSync(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
   if (r.error) {
     console.error(`verify: ${cmd} nicht startbar: ${r.error.message}`);
     process.exit(1);
@@ -25,6 +25,9 @@ function step(cmd, args) {
 
 step("swift", ["build", "--build-tests", "-j", jobs]);
 step("swift", ["test", "--skip-build", "--parallel", "--num-workers", jobs]);
-// App-Bundle (Release-Build, Info.plist, ad-hoc-Signatur prüfen); in quick ausgelassen.
-if (process.env.VERIFY_LEVEL !== "quick") step("tools/make-app.sh", []);
+// App-Bundle (Release-Build, Info.plist, ad-hoc-Signatur prüfen); in quick ausgelassen. Baut nach .build,
+// damit ein signiertes dist/unduck.app erhalten bleibt; Signier-Variablen aus der Shell gelten hier nicht.
+if (process.env.VERIFY_LEVEL !== "quick")
+  step("tools/make-app.sh", [], { UNDUCK_APP_DIR: path.join(root, ".build", "verify-app"),
+                                  UNDUCK_SIGN_IDENTITY: "", UNDUCK_NOTARY_PROFILE: "" });
 console.log("verify: grün");

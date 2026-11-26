@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.mac-setup.unduck</string>
+	<string>de.katzwinkel.unduck</string>
 	<key>CFBundleName</key>
 	<string>unduck</string>
 	<key>CFBundleShortVersionString</key>
@@ -11,6 +13,6 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>unduck gleicht die Absenkung anderer Töne während FaceTime-Anrufen aus.</string>
+	<string>unduck compensates for the lowered volume of other audio during FaceTime calls.</string>
 </dict>
 </plist>

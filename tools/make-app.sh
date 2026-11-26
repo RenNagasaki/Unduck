@@ -1,11 +1,23 @@
 #!/bin/bash
 # Builds dist/unduck.app from the release build: Info.plist from Support/Info.plist plus the bundle-only
-# keys, the binary and the DuckingCore resource bundle. Signed ad hoc only; Developer ID follows in M4.
+# keys, the binary, the DuckingCore resource bundle and the localized Info.plist texts.
+#
+# Signing: ad hoc by default (verify). UNDUCK_SIGN_IDENTITY (a keychain identity name, e.g.
+# "Developer ID Application") signs with Hardened Runtime and a secure timestamp; UNDUCK_NOTARY_PROFILE
+# (an `xcrun notarytool store-credentials` profile) additionally notarizes and staples.
+# UNDUCK_APP_DIR overrides the output folder (verify builds into .build so dist/ keeps a signed app).
 set -euo pipefail
+
+identity="${UNDUCK_SIGN_IDENTITY:-}"
+profile="${UNDUCK_NOTARY_PROFILE:-}"
+if [[ -n "$profile" && -z "$identity" ]]; then
+  echo "make-app: UNDUCK_NOTARY_PROFILE braucht UNDUCK_SIGN_IDENTITY" >&2
+  exit 2
+fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 jobs=$(( $(sysctl -n hw.ncpu) * 8 / 10 )); (( jobs < 1 )) && jobs=1
-app="$root/dist/unduck.app"
+app="${UNDUCK_APP_DIR:-$root/dist}/unduck.app"
 
 cd "$root"
 swift build -c release -j "$jobs" --product unduck
@@ -15,6 +27,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/unduck" "$app/Contents/MacOS/unduck"
 cp -R "$bin/unduck_DuckingCore.bundle" "$app/Contents/Resources/"
+for lproj in Support/*.lproj; do cp -R "$lproj" "$app/Contents/Resources/"; done
 
 plist="$app/Contents/Info.plist"
 cp Support/Info.plist "$plist"
@@ -26,6 +39,24 @@ pb "Add :LSMinimumSystemVersion string 26.0"
 pb "Add :LSUIElement bool true"
 plutil -lint -s "$plist"
 
-codesign --force --sign - --timestamp=none "$app"
-codesign --verify --strict "$app"
-echo "make-app: $app"
+if [[ -z "$identity" ]]; then
+  codesign --force --sign - --timestamp=none "$app"
+  codesign --verify --strict "$app"
+  echo "make-app: $app (ad hoc)"
+  exit 0
+fi
+
+codesign --force --sign "$identity" --options runtime --timestamp \
+  --entitlements Support/unduck.entitlements "$app"
+codesign --verify --strict --deep "$app"
+
+if [[ -n "$profile" ]]; then
+  zip="$(dirname "$app")/unduck-notarize.zip"
+  ditto -c -k --keepParent "$app" "$zip"
+  xcrun notarytool submit "$zip" --keychain-profile "$profile" --wait
+  rm -f "$zip"
+  xcrun stapler staple "$app"
+  xcrun stapler validate "$app"
+  spctl --assess --type execute --verbose=2 "$app"
+fi
+echo "make-app: $app (signed${profile:+, notarized})"

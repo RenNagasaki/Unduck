@@ -78,3 +78,28 @@ import Testing
         #expect(MenuPresentation.decibels(0, signed: true).hasPrefix("0"))
     }
 }
+
+/// The Info.plist texts live outside the package resources (`Support/`), so they are read from the repo.
+@Suite struct InfoPlistLocalizationTests {
+    private static let support = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Support")
+
+    private func strings(_ language: String) throws -> [String: String] {
+        let url = Self.support.appendingPathComponent("\(language).lproj/InfoPlist.strings")
+        return try #require(NSDictionary(contentsOf: url) as? [String: String], "fehlt: \(url.path)")
+    }
+
+    @Test(arguments: L10n.languages)
+    func audioCaptureReasonIsTranslated(language: String) throws {
+        let reason = try strings(language)["NSAudioCaptureUsageDescription"] ?? ""
+        #expect(reason.contains("FaceTime"), "\(language): \(reason)")
+    }
+
+    @Test func baseTextMatchesDevelopmentLanguage() throws {
+        let plist = try #require(NSDictionary(contentsOf: Self.support.appendingPathComponent("Info.plist")))
+        let region = try #require(plist["CFBundleDevelopmentRegion"] as? String)
+        let translated = try strings(region)["NSAudioCaptureUsageDescription"]
+        #expect(plist["NSAudioCaptureUsageDescription"] as? String == translated)
+    }
+}

@@ -15,8 +15,11 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   Ducking mit +17 dB ausgeglichen, Wechsel 17 → 8 → 17 dB mitgeführt, nie begrenzt; beim Auflegen
   Verstärkung sofort 0 dB, Taps nach ~2 s abgebaut; Ein/Aus im Menü wirkt. `unduck measure` liest
   dieselben Pegel wie der frühere Prototyp.
-- Start bei Anmeldung (Menüpunkt) und minimales App-Bundle gebaut (2026-11-26), nur ad-hoc signiert.
-- Fehlt: Signierung mit Developer ID + Notarisierung, CI + Spiegel.
+- Start bei Anmeldung (Menüpunkt) und minimales App-Bundle gebaut (2026-11-26).
+- Developer-ID-Signatur + Notarisierung laufen (2026-11-26): `spctl` nimmt die App an, Taps arbeiten unter
+  Hardened Runtime ohne Entitlement, Freigabe übersteht Neubauten; Handtest (Anruf, Login-Start) bestanden.
+- CI + GitHub-Spiegel eingerichtet (2026-11-26), noch nicht gelaufen: `mirror:github` ist `when: manual`, bis der
+  erste Snapshot auf GitHub geprüft ist. Fehlt: erstes Release.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
@@ -39,7 +42,21 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 - App-Bundle: `tools/make-app.sh` → `dist/unduck.app` (git-ignoriert). Info.plist = `Support/Info.plist`
   (einzige Quelle für Bundle-ID, Version, Audio-Begründung; auch in die Binärdatei eingebettet) plus
   die nur fürs Bundle nötigen Schlüssel (`CFBundleExecutable`, `LSUIElement`, …). Das Ressourcen-Bundle
-  liegt in `Contents/Resources` (`Bundle.module` sucht dort zuerst).
+  liegt in `Contents/Resources` (`Bundle.module` sucht dort zuerst), daneben `Support/<de|en>.lproj/InfoPlist.strings`
+  (Audio-Begründung; Grundtext in Info.plist = en, Test hält beide gleich).
+- Signieren: Standard ad hoc. `UNDUCK_SIGN_IDENTITY="Developer ID Application"` → Hardened Runtime,
+  Zeitstempel, `Support/unduck.entitlements` (leer, Taps brauchen nichts); zusätzlich
+  `UNDUCK_NOTARY_PROFILE=<notarytool-Profil>` → notarisieren, stapeln, `spctl`. Identität und Profil nur im
+  Schlüsselbund, nie im Repo. verify baut nach `.build/verify-app` (`UNDUCK_APP_DIR`), damit ein signiertes
+  `dist/unduck.app` erhalten bleibt.
+- CI (`.gitlab-ci.yml`): nur `gitleaks` (Baum), `privacy-gate` (Vorlage aus private/claude, Modus `tree`) und
+  `mirror:github`. **Kein Build/Test in CI**: alle Runner sind Linux, unduck braucht das macOS-SDK; geprüft wird lokal
+  mit verify (Entscheidung 2026-11-26, verworfen: Mac als Shell-Runner, GitHub Actions am Spiegel). **Signieren und
+  Notarisieren nur lokal**, in der CI liegen keine Schlüssel (Entscheidung 2026-11-26).
+- Spiegel = Snapshot ohne Historie (wie snugshelf): `tools/ci/github-snapshot.sh` baut einen Commit ohne Eltern
+  ohne CLAUDE.md-Dateien und bricht ab bei Dateien unter `.claude/` außer `verify.js` oder dem GitLab-Hostnamen
+  (aus `CI_SERVER_HOST`). main per force, Tags ohne force. `GITHUB_USER`/`GITHUB_PAT` sind Gruppenvariablen von `private`.
+  Die Bundle-ID in Info.plist ist im Datenschutz-Gate per `allow-file` nur in dieser Datei erlaubt (Denylist in private/claude).
 
 ## Messbefunde (Referenzumgebung: macOS 27.2, Ausgabe über ein Loopback-Gerät)
 Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
@@ -82,7 +99,10 @@ Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
 ## Stolpersteine
 - Process Taps brauchen `NSAudioCaptureUsageDescription` (per `-sectcreate __TEXT __info_plist`
   eingebettet) und die Berechtigung „Systemaudio-Aufnahme“; ad-hoc signierte Builds fragen nach
-  jedem Neubau neu → mit Developer ID signieren.
+  jedem Neubau neu. Mit Developer ID hängt die Freigabe an Bundle-ID + Team und bleibt.
+- Bundle-ID nicht mehr ändern: Systemaudio-Freigabe und Login-Eintrag hängen daran.
+- Messmodus aus dem Bundle testen (Freigabe gilt dann für die App, nicht fürs Terminal):
+  `open -n /Applications/unduck.app --stdout <datei> --args measure --db -40`.
 - In Mehrdatei-Builds darf Top-Level-Code nur in `main.swift` stehen.
 - `SMAppService.mainApp.register()` meldet auch aus einer nackten Binärdatei Erfolg; was macOS dann bei der
   Anmeldung startet, ist unbestimmt. Darum ist der Menüpunkt außerhalb eines `.app` gesperrt
