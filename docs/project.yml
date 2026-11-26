@@ -1,0 +1,5 @@
+name: unduck
+description: macOS-Menüleisten-App, die das Audio-Ducking von FaceTime-Anrufen ausgleicht
+status: aktiv
+roadmap: docs/ROADMAP.md
+docs: docs
