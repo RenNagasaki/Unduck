@@ -25,9 +25,9 @@ Projekt-Portal berechnet Fortschritt und Status daraus.
 - [x] Pilot-Kindprozess je Gerät (19 kHz @ −80 dBFS, endet mit dem Elternprozess)
 - [x] Anruf-Abfrage (avconferenced) und Sitzungssteuerung über SessionPolicy
 - [x] Messmodus als Diagnose (Nachfolger von `proto/02-measure`)
-- [ ] `proto/` aufgelöst
-- [ ] Hörtest im echten FaceTime-Anruf (App, `unduck run`)
-- [ ] Klären: avconferenced gibt auch ohne erkennbaren Anruf Ton aus (Rauchtest 2026-11-26) – reicht `IsRunningOutput` als Anruf-Signal?
+- [x] `proto/` aufgelöst
+- [x] Hörtest im echten FaceTime-Anruf (App, `unduck run`)
+- [x] Klären: avconferenced gibt auch ohne erkennbaren Anruf Ton aus (Rauchtest 2026-11-26) – reicht `IsRunningOutput` als Anruf-Signal?
 
 ## M3: Menüleiste + Lokalisierung
 

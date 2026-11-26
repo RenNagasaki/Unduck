@@ -7,14 +7,14 @@ er nach dem Ducking wieder in Originallautstärke ankommt. Ohne SIP-Eingriff, oh
 Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notarisiert (Developer ID).
 
 ## Stand (2026-11-26)
-- Machbarkeit belegt mit den Prototypen in `proto/` (Bauen: `proto/build.sh 02-measure 03-compensate`).
-  `03-compensate` hat in einem echten Anruf −8 dB Ducking gemessen und mit +8 dB ausgeglichen,
-  kein Begrenzer-Eingriff, beim Auflegen innerhalb von 0,25 s zurück auf 0 dB.
+- Machbarkeit zuerst mit Prototypen belegt (`proto/`, seit 2026-11-26 aufgelöst; Quellen im ersten Commit).
 - Gerüst steht: `node .claude/verify.js` (swift build + test, ≤ 80 % der Kerne), `docs/project.yml`,
   `docs/ROADMAP.md`. DuckingCore gebaut und getestet (Swift Testing, 54 Tests).
-- App-Ziel `unduck` hat die CoreAudio-Anbindung aus `proto/` übernommen, ist aber **noch nicht im
-  echten Anruf gehört**. `proto/` bleibt bis zu diesem Hörtest als bekannt funktionierende Referenz.
-- Fehlt: Hörtest, Start bei Anmeldung, App-Bundle + Signierung/Notarisierung, CI + Spiegel.
+- **Hörtest bestanden (2026-11-26)**, `unduck run` und Menüleisten-App im echten FaceTime-Anruf: −17 dB
+  Ducking mit +17 dB ausgeglichen, Wechsel 17 → 8 → 17 dB mitgeführt, nie begrenzt; beim Auflegen
+  Verstärkung sofort 0 dB, Taps nach ~2 s abgebaut; Ein/Aus im Menü wirkt. `unduck measure` liest
+  dieselben Pegel wie der frühere Prototyp.
+- Fehlt: Start bei Anmeldung, App-Bundle + Signierung/Notarisierung, CI + Spiegel.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
@@ -24,7 +24,7 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   (alle sichtbaren Texte, Vollständigkeitstest; MenuPresentation leitet Symbol/Zeilen aus dem Zustand ab).
 - `Sources/unduck/` (eine Binärdatei, vier Modi in `main.swift`): ohne Argument Menüleisten-App
   (`MenuBarApp.swift`), `run` Ausgleich ohne Menüleiste mit Zustand im Terminal (für Hörtests),
-  `measure` Diagnose (Nachfolger von `proto/02-measure`, ohne den Stereo-Mixdown-Vergleich),
+  `measure` Diagnose (Testton + Gerätestrom-Tap, CSV-Ausgabe; ohne Stereo-Mixdown-Vergleich),
   `--pilot <deviceUID>` Kindprozess. `Engine.swift`: Anruf-Abfrage alle 20 ms auf eigener Queue setzt
   CallFlag direkt (Rückfall auf 1 darf nie vom blockierenden Geräteaufbau verzögert werden);
   Sitzungsschleife alle 100 ms ruft `SessionController.tick`. `DeviceCompensator.swift`: Pilot-Kind,
@@ -74,11 +74,13 @@ Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
 - Process Taps brauchen `NSAudioCaptureUsageDescription` (per `-sectcreate __TEXT __info_plist`
   eingebettet) und die Berechtigung „Systemaudio-Aufnahme“; ad-hoc signierte Builds fragen nach
   jedem Neubau neu → mit Developer ID signieren.
-- In `swiftc`-Mehrdatei-Builds darf Top-Level-Code nur in `main.swift` stehen (`proto/build.sh`).
+- In Mehrdatei-Builds darf Top-Level-Code nur in `main.swift` stehen.
 - `connect(_:to:format:)` von AVAudioEngine ist in macOS 27 deprecated (Warnung, funktioniert).
-- **Offen:** Im Rauchtest (2026-11-26) meldete avconferenced `IsRunningOutput`, ohne dass ein Anruf
-  bekannt war; dann tappt unduck dauerhaft (Verstärkung bleibt 1, da kein Ducking gemessen). Klären,
-  ob das ein Anruf war oder ob ein weiteres Signal nötig ist.
+- avconferenced meldet `IsRunningOutput` nur während eines Anrufs. Der Fund aus dem Rauchtest (2026-11-26)
+  war ein echter, laufender Anruf; das Log von avconferenced zeigt dann eine aktive Konferenz. Kein
+  weiteres Signal nötig.
+- Beim Auflegen fällt aller Ton kurz aus (vermutlich der I/O-Neustart von VPIO, ~0,2 s); ohne laufendes unduck
+  noch nicht gegengeprüft.
 - Pufferlayout-Prüfung erwartet bei nicht-interleaved Tap-Format `tapBuffer + Kanalzahl` Puffer (Prototyp:
   `+1`, dort lief nur interleaved); bislang nur interleaved gesehen.
 - Bislang nur in der Referenzumgebung belegt: ohne Loopback, mit AirPods/Bluetooth und auf anderen
