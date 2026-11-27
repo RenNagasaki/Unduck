@@ -19,7 +19,8 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 - Developer-ID-Signatur + Notarisierung laufen (2026-11-26): `spctl` nimmt die App an, Taps arbeiten unter
   Hardened Runtime ohne Entitlement, Freigabe übersteht Neubauten; Handtest (Anruf, Login-Start) bestanden.
 - CI + GitHub-Spiegel laufen (2026-11-26): erster Snapshot auf GitHub geprüft, `mirror:github` läuft seitdem automatisch
-  auf main und Tags. Fehlt: erstes Release (vorher README, der Snapshot hat ohne CLAUDE.md keine).
+  auf main und Tags. `README.md` (nur Englisch, Entscheidung 2026-11-27) beschreibt das Projekt auf GitHub; bei
+  neuen Funktionen, Grenzen oder Bauschritten mitpflegen. Fehlt: erstes Release.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
