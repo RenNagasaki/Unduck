@@ -4,7 +4,8 @@
 #
 # Signing: ad hoc by default (verify). UNDUCK_SIGN_IDENTITY (a keychain identity name, e.g.
 # "Developer ID Application") signs with Hardened Runtime and a secure timestamp; UNDUCK_NOTARY_PROFILE
-# (an `xcrun notarytool store-credentials` profile) additionally notarizes and staples.
+# (an `xcrun notarytool store-credentials` profile) additionally notarizes and staples, then writes the release
+# download unduck-<version>.zip (plus .sha256) next to the app.
 # UNDUCK_APP_DIR overrides the output folder (verify builds into .build so dist/ keeps a signed app).
 set -euo pipefail
 
@@ -58,5 +59,12 @@ if [[ -n "$profile" ]]; then
   xcrun stapler staple "$app"
   xcrun stapler validate "$app"
   spctl --assess --type execute --verbose=2 "$app"
+
+  version="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist")"
+  release="$(dirname "$app")/unduck-$version.zip"
+  rm -f "$release"
+  ditto -c -k --keepParent "$app" "$release"
+  (cd "$(dirname "$release")" && shasum -a 256 "$(basename "$release")" > "$(basename "$release").sha256")
+  echo "make-app: $release"
 fi
 echo "make-app: $app (signed${profile:+, notarized})"

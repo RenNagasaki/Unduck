@@ -24,9 +24,22 @@ No SIP changes, no code injection, no audio driver.
 
 ## Requirements
 
-- macOS 26 or later.
+- macOS 26 or later on a Mac with Apple silicon.
 - The **System Audio Recording** permission (System Settings › Privacy & Security). macOS asks for it the
   first time a call starts while unduck is running.
+
+## Install
+
+1. Download `unduck-<version>.zip` from the [Releases](https://github.com/RenNagasaki/unduck/releases)
+   page. Optionally check it against the `.sha256` file next to it: `shasum -a 256 -c unduck-<version>.zip.sha256`.
+2. Unzip it and move `unduck.app` to `/Applications`.
+3. Start it. The app is signed with a Developer ID and notarized by Apple, so it opens without a Gatekeeper
+   warning. It has no Dock icon; look for it in the menu bar.
+4. During the first call, allow **System Audio Recording** when macOS asks. Turn on *Launch at login* in
+   the menu if you want unduck to start automatically.
+
+To uninstall, quit unduck from its menu, turn off *Launch at login* first if you enabled it, and delete
+the app.
 
 ## Usage
 

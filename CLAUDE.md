@@ -20,7 +20,10 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   Hardened Runtime ohne Entitlement, Freigabe übersteht Neubauten; Handtest (Anruf, Login-Start) bestanden.
 - CI + GitHub-Spiegel laufen (2026-11-26): erster Snapshot auf GitHub geprüft, `mirror:github` läuft seitdem automatisch
   auf main und Tags. `README.md` (nur Englisch, Entscheidung 2026-11-27) beschreibt das Projekt auf GitHub; bei
-  neuen Funktionen, Grenzen oder Bauschritten mitpflegen. Fehlt: erstes Release.
+  neuen Funktionen, Grenzen oder Bauschritten mitpflegen.
+- Erstes Release 0.1.0 vorbereitet (2026-11-27): Download = `dist/unduck-<version>.zip` + `.sha256` als GitHub-Release
+  am Spiegel, von Hand hochgeladen (CI legt keine Releases an, `gh` lokal nicht installiert). Zip unter Quarantäne von
+  Gatekeeper angenommen. Nur arm64 (README › Requirements). Offen: Tag + Release durch den Nutzer.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
@@ -47,8 +50,9 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   (Audio-Begründung; Grundtext in Info.plist = en, Test hält beide gleich).
 - Signieren: Standard ad hoc. `UNDUCK_SIGN_IDENTITY="Developer ID Application"` → Hardened Runtime,
   Zeitstempel, `Support/unduck.entitlements` (leer, Taps brauchen nichts); zusätzlich
-  `UNDUCK_NOTARY_PROFILE=<notarytool-Profil>` → notarisieren, stapeln, `spctl`. Identität und Profil nur im
-  Schlüsselbund, nie im Repo. verify baut nach `.build/verify-app` (`UNDUCK_APP_DIR`), damit ein signiertes
+  `UNDUCK_NOTARY_PROFILE=<notarytool-Profil>` → notarisieren, stapeln, `spctl`, dann Release-Zip
+  `unduck-<version>.zip` (ditto, Version aus Info.plist) + `.sha256` neben der App. Identität und Profil nur im
+  Schlüsselbund, nie im Repo (Profilname steht im lokalen Folge-Prompt vom 2026-11-26 unter `.claude/prompts/done/`). verify baut nach `.build/verify-app` (`UNDUCK_APP_DIR`), damit ein signiertes
   `dist/unduck.app` erhalten bleibt.
 - CI (`.gitlab-ci.yml`): nur `gitleaks` (Baum), `privacy-gate` (Vorlage aus private/claude, Modus `tree`) und
   `mirror:github`. **Kein Build/Test in CI**: alle Runner sind Linux, unduck braucht das macOS-SDK; geprüft wird lokal
