@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "type": "oss",
+  "slug": "unduck",
+  "name": "Unduck",
+  "platforms": ["macOS"],
+  "license": "AGPL-3.0-or-later",
+  "links": {
+    "source": "https://github.com/RenNagasaki/unduck",
+    "issues": "https://github.com/RenNagasaki/unduck/issues",
+    "download": "https://github.com/RenNagasaki/unduck/releases"
+  },
+  "minOsVersions": { "macOS": "26" },
+  "icon": "icon.png"
+}
