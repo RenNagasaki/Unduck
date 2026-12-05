@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Source of site/images/icon.png: a ducked level bar raised back to the full one. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="230" fill="url(#bg)"/>
+  <g fill="#FFFFFF">
+    <rect x="250" y="584" width="180" height="200" rx="44" fill-opacity=".5"/>
+    <rect x="594" y="240" width="180" height="544" rx="44"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85">
+    <path d="M262 474 L340 396 L418 474"/>
+    <path d="M262 344 L340 266 L418 344" stroke-opacity=".5"/>
+  </g>
+</svg>
