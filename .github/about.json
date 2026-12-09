@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "repository": "RenNagasaki/unduck",
+  "description": "macOS menu bar app that undoes FaceTime's audio ducking, so other apps keep their original volume during a call.",
+  "topics": [
+    "macos",
+    "menubar-app",
+    "facetime",
+    "audio-ducking",
+    "core-audio",
+    "swift"
+  ]
+}
