@@ -1,4 +1,5 @@
-# unduck
+<p align="center"><img src="site/images/icon.png" width="96" height="96" alt=""></p>
+<h1 align="center">unduck</h1>
 
 A macOS menu bar app that undoes FaceTime's audio ducking.
 
