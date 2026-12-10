@@ -40,9 +40,13 @@ Projekt-Portal berechnet Fortschritt und Status daraus.
 
 - [x] App-Bundle bauen, mit Developer ID signieren, notarisieren
 - [x] CI auf GitLab + Spiegel auf GitHub
-- [ ] Erstes Release
+- [x] Erstes Release
 
 ## M5: Verallgemeinern
 
 - [ ] Teams, Zoom, WhatsApp (ebenfalls VPIO-Ducking): Anruf-Erkennung je App
 - [ ] Ohne Loopback, mit AirPods/Bluetooth und auf weiteren macOS-Versionen prüfen
+
+## Backlog
+
+- [ ] WhatsApp und Zoom als Anrufquelle messen und ergänzen (nach Teams)

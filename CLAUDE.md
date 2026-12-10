@@ -6,7 +6,7 @@ Core Audio Process Tap ab, schaltet ihn an der Quelle stumm und gibt ihn so vers
 er nach dem Ducking wieder in Originallautstärke ankommt. Ohne SIP-Eingriff, ohne Code-Injection.
 Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notarisiert (Developer ID).
 
-## Stand (2026-11-26)
+## Stand (2026-11-29)
 - Machbarkeit zuerst mit Prototypen belegt (`proto/`, seit 2026-11-26 aufgelöst; Quellen im ersten Commit).
 - Gerüst steht: `node .claude/verify.js` (swift build + test, ≤ 80 % der Kerne), `docs/project.yml`,
   `docs/ROADMAP.md`. DuckingCore gebaut und getestet (Swift Testing, 60 Tests). Im vollen Lauf baut
@@ -21,9 +21,9 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 - CI + GitHub-Spiegel laufen (2026-11-26): erster Snapshot auf GitHub geprüft, `mirror:github` läuft seitdem automatisch
   auf main und Tags. `README.md` (nur Englisch, Entscheidung 2026-11-27) beschreibt das Projekt auf GitHub; bei
   neuen Funktionen, Grenzen oder Bauschritten mitpflegen.
-- Erstes Release 0.1.0 vorbereitet (2026-11-27): Download = `dist/unduck-<version>.zip` + `.sha256` als GitHub-Release
+- **Release 0.1.0 veröffentlicht (2026-11-29)**, Tag `v0.1.0` auf 78ad24a. Download = `dist/unduck-<version>.zip` + `.sha256` als GitHub-Release
   am Spiegel, von Hand hochgeladen (CI legt keine Releases an, `gh` lokal nicht installiert). Zip unter Quarantäne von
-  Gatekeeper angenommen. Nur arm64 (README › Requirements). Offen: Tag + Release durch den Nutzer.
+  Gatekeeper angenommen. Nur arm64 (README › Requirements). Nächstes Release: Version in `Support/Info.plist` anheben, signiert + notarisiert bauen, Tag setzen, Release von Hand anlegen.
 
 ## Aufbau
 - `Sources/DuckingCore/` (testbar, ohne CoreAudio-Aufrufe): `Gain.swift` (DuckTracker, CallFlag,
@@ -116,8 +116,8 @@ Alle Werte per Goertzel auf einen Testton, Taps auf Gerätestrom.
 - avconferenced meldet `IsRunningOutput` nur während eines Anrufs. Der Fund aus dem Rauchtest (2026-11-26)
   war ein echter, laufender Anruf; das Log von avconferenced zeigt dann eine aktive Konferenz. Kein
   weiteres Signal nötig.
-- Beim Auflegen fällt aller Ton kurz aus (vermutlich der I/O-Neustart von VPIO, ~0,2 s); ohne laufendes unduck
-  noch nicht gegengeprüft.
+- Beim Auflegen fällt aller Ton kurz aus (vermutlich der I/O-Neustart von VPIO, ~0,2 s); tritt auch ohne
+  unduck auf (macOS, vom Nutzer bestätigt 2026-11-29). unduck kann daran nichts ändern.
 - Pufferlayout-Prüfung erwartet bei nicht-interleaved Tap-Format `tapBuffer + Kanalzahl` Puffer (Prototyp:
   `+1`, dort lief nur interleaved); bislang nur interleaved gesehen.
 - Bislang nur in der Referenzumgebung belegt: ohne Loopback, mit AirPods/Bluetooth und auf anderen
