@@ -18,7 +18,7 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
 - Start bei Anmeldung (Menüpunkt) und minimales App-Bundle gebaut (2026-11-26).
 - Developer-ID-Signatur + Notarisierung laufen (2026-11-26): `spctl` nimmt die App an, Taps arbeiten unter
   Hardened Runtime ohne Entitlement, Freigabe übersteht Neubauten; Handtest (Anruf, Login-Start) bestanden.
-- CI + GitHub-Spiegel laufen (2026-11-26): erster Snapshot auf GitHub geprüft, `mirror:github` läuft seitdem automatisch
+- CI + GitHub-Spiegel laufen (2026-11-26), seit 2026-12-17 als voller Spiegel mit Historie (`mirror-to-github`)
   auf main und Tags. `README.md` (nur Englisch, Entscheidung 2026-11-27) beschreibt das Projekt auf GitHub; bei
   neuen Funktionen, Grenzen oder Bauschritten mitpflegen.
 - **Release 0.1.0 veröffentlicht (2026-11-29)**, Tag `v0.1.0` auf 78ad24a. Download = `dist/unduck-<version>.zip` + `.sha256` als GitHub-Release
@@ -54,13 +54,14 @@ Open Source (AGPL-3.0), GitLab mit Spiegel auf GitHub; Vertrieb signiert + notar
   `unduck-<version>.zip` (ditto, Version aus Info.plist) + `.sha256` neben der App. Identität und Profil nur im
   Schlüsselbund, nie im Repo (Profilname steht im lokalen Folge-Prompt vom 2026-11-26 unter `.claude/prompts/done/`). verify baut nach `.build/verify-app` (`UNDUCK_APP_DIR`), damit ein signiertes
   `dist/unduck.app` erhalten bleibt.
-- CI (`.gitlab-ci.yml`): nur `gitleaks` (Baum), `privacy-gate` (Vorlage aus private/claude, Modus `tree`) und
-  `mirror:github`. **Kein Build/Test in CI**: alle Runner sind Linux, unduck braucht das macOS-SDK; geprüft wird lokal
+- CI (`.gitlab-ci.yml`): nur `gitleaks` (Historie des Pipeline-Commits), `privacy-gate` und `mirror-to-github`
+  (beide Vorlagen aus private/claude, rules/github-mirror.md dort). **Kein Build/Test in CI**: alle Runner sind Linux, unduck braucht das macOS-SDK; geprüft wird lokal
   mit verify (Entscheidung 2026-11-26, verworfen: Mac als Shell-Runner, GitHub Actions am Spiegel). **Signieren und
   Notarisieren nur lokal**, in der CI liegen keine Schlüssel (Entscheidung 2026-11-26).
-- Spiegel = Snapshot ohne Historie (wie snugshelf): `tools/ci/github-snapshot.sh` baut einen Commit ohne Eltern
-  ohne CLAUDE.md-Dateien und bricht ab bei Dateien unter `.claude/` außer `verify.js` oder dem GitLab-Hostnamen
-  (aus `CI_SERVER_HOST`). main per force, Tags ohne force. `GITHUB_USER`/`GITHUB_PAT` sind Gruppenvariablen von `private`.
+- Spiegel = volle Historie von main und Tags (Umstellung vom Snapshot 2026-12-17, roadmap S17 in private/claude):
+  main nur fast-forward, Tags ohne force; alles Getrackte inkl. CLAUDE.md wird veröffentlicht. Das Datenschutz-Gate
+  prüft die Historie von main und allen Tags. `GITHUB_USER`/`GITHUB_PAT` sind Gruppenvariablen von `private`.
+  GitHub-Tag `v0.1.0` zeigt weiter auf den alten Snapshot-Commit (nie verschoben).
   Die Bundle-ID in Info.plist ist im Datenschutz-Gate per `allow-file` nur in dieser Datei erlaubt (Denylist in private/claude).
 
 ## Messbefunde (Referenzumgebung: macOS 27.2, Ausgabe über ein Loopback-Gerät)
